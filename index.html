@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Ideora is an autonomous creative AI agent for Base communities. Capabilities, token ($IDEORA), and live chart.">
+  <title>Ideora — Autonomous creative AI agent on Base</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="apple-touch-icon" href="logo.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+
+    :root {
+      --violet: #a855f7;
+      --cyan: #22d3ee;
+      --fuchsia: #e879f9;
+      --ink: #05050d;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--ink);
+      color: #fafafa;
+    }
+
+    .title-font { font-family: 'Space Grotesk', sans-serif; }
+
+    .mesh-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(ellipse 72% 48% at 50% -12%, rgba(109, 40, 217, 0.2), transparent 58%),
+        radial-gradient(ellipse 52% 44% at 96% 8%, rgba(6, 182, 212, 0.1), transparent 52%),
+        radial-gradient(ellipse 48% 38% at 4% 88%, rgba(139, 92, 246, 0.08), transparent 50%),
+        #05050d;
+    }
+
+    .ambient-floaters {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .bf {
+      position: absolute;
+      width: clamp(260px, 42vw, 520px);
+      height: clamp(260px, 42vw, 520px);
+      border-radius: 50%;
+      filter: blur(100px);
+      opacity: 0.12;
+      mix-blend-mode: screen;
+      animation: bfDrift 48s ease-in-out infinite;
+    }
+
+    .bf-1 {
+      top: -10%;
+      left: -8%;
+      background: radial-gradient(circle, rgba(139, 92, 246, 0.7) 0%, transparent 72%);
+    }
+
+    .bf-2 {
+      bottom: -12%;
+      right: -10%;
+      background: radial-gradient(circle, rgba(6, 182, 212, 0.45) 0%, transparent 74%);
+      animation-duration: 56s;
+      animation-delay: -18s;
+    }
+
+    .bf-3 {
+      top: 42%;
+      left: 48%;
+      width: clamp(200px, 34vw, 400px);
+      height: clamp(200px, 34vw, 400px);
+      background: radial-gradient(circle, rgba(168, 85, 247, 0.35) 0%, transparent 70%);
+      animation-duration: 44s;
+      animation-delay: -24s;
+    }
+
+    @keyframes bfDrift {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(2%, -2%) scale(1.04); }
+    }
+
+    .noise {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      opacity: 0.035;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .glass-nav {
+      background: rgba(5, 5, 13, 0.78);
+      backdrop-filter: blur(16px) saturate(140%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03);
+    }
+
+    .pro-card {
+      position: relative;
+      transition:
+        transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.38s ease,
+        box-shadow 0.38s ease;
+    }
+
+    .pro-card::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 12%;
+      bottom: 12%;
+      width: 3px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, var(--cyan), var(--violet));
+      opacity: 0;
+      transition: opacity 0.38s ease;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .pro-card > * { position: relative; z-index: 1; }
+
+    .pro-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.12);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.07),
+        0 22px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    .pro-card:hover::before {
+      opacity: 0.95;
+    }
+
+    /* Scroll entrances — crisp, minimal */
+    [data-reveal] {
+      opacity: 0;
+      transform: translateY(18px);
+      transition:
+        opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      transition-delay: calc(var(--reveal-delay, 0) * 55ms);
+    }
+
+    [data-reveal].is-visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    .glass {
+      background: rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(18px) saturate(150%);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.06),
+        0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Static headline gradient — reads as premium, not flashy */
+    .neon-text {
+      background: linear-gradient(115deg, #e9d5ff 0%, #fafafa 38%, #a5f3fc 68%, #c084fc 100%);
+      background-size: 100% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .buy-glow {
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.12),
+        0 14px 40px rgba(109, 40, 217, 0.25);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .buy-glow:hover {
+      transform: translateY(-1px);
+      box-shadow:
+        0 0 0 1px rgba(6, 182, 212, 0.35),
+        0 18px 48px rgba(109, 40, 217, 0.35);
+    }
+
+    /* Hero mark — restrained motion */
+    .hero-soft-ring {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 92%;
+      height: 92%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 1px solid rgba(125, 211, 252, 0.1);
+      pointer-events: none;
+      animation: heroRingBreath 8s ease-in-out infinite;
+    }
+
+    .hero-soft-ring--outer {
+      width: 104%;
+      height: 104%;
+      border-color: rgba(167, 139, 250, 0.08);
+      animation-delay: -4s;
+    }
+
+    @keyframes heroRingBreath {
+      0%, 100% { opacity: 0.45; transform: translate(-50%, -50%) scale(1); }
+      50% { opacity: 0.92; transform: translate(-50%, -50%) scale(1.01); }
+    }
+
+    .hero-dial-slow {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 88%;
+      height: 88%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 1px dashed rgba(148, 163, 184, 0.12);
+      animation: dialTurn 96s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes dialTurn {
+      from { transform: translate(-50%, -50%) rotate(0deg); }
+      to { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    .orb-core {
+      background: radial-gradient(circle at 28% 28%, #faf5ff, #6d28d9 34%, #0f766e 88%, #0a0a12);
+      box-shadow:
+        0 0 64px rgba(109, 40, 217, 0.32),
+        0 0 100px rgba(6, 182, 212, 0.18),
+        inset 0 0 48px rgba(255, 255, 255, 0.1);
+    }
+
+    .hero-float-wrap {
+      animation: heroFloatSoft 14s ease-in-out infinite;
+    }
+
+    @keyframes heroFloatSoft {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .logo-halo {
+      filter: drop-shadow(0 0 14px rgba(124, 58, 237, 0.4)) drop-shadow(0 0 26px rgba(6, 182, 212, 0.18));
+    }
+
+    #mobile-menu:not(.hidden) { display: flex; }
+
+    .agent-console .line-sys { color: #64748b; }
+    .agent-console .line-ok { color: #34d399; }
+    .agent-console .line-out { color: #22d3ee; }
+
+    .eyebrow {
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #94a3b8;
+      margin-bottom: 0.75rem;
+      display: block;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .bf,
+      [data-reveal] {
+        animation: none !important;
+        transition-duration: 0.01ms !important;
+      }
+      [data-reveal] {
+        opacity: 1;
+        transform: none;
+      }
+      .buy-glow:hover {
+        transform: none;
+      }
+      .hero-float-wrap,
+      .hero-soft-ring,
+      .hero-dial-slow {
+        animation: none !important;
+      }
+      .animate-pulse,
+      .animate-ping {
+        animation: none !important;
+      }
+    }
+
+  </style>
+</head>
+<body class="text-white antialiased">
+
+  <div class="mesh-bg" aria-hidden="true"></div>
+  <div class="ambient-floaters" aria-hidden="true">
+    <span class="bf bf-1"></span>
+    <span class="bf bf-2"></span>
+    <span class="bf bf-3"></span>
+  </div>
+  <div class="noise" aria-hidden="true"></div>
+
+  <!-- NAV -->
+  <nav class="fixed top-0 w-full z-50 glass-nav">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex h-16 sm:h-[4.25rem] items-center justify-between gap-3">
+        <a href="#" class="flex items-center gap-3 min-w-0 group">
+          <img src="logo.png" alt="Ideora" width="44" height="44" class="h-9 w-9 sm:h-11 sm:w-11 object-contain logo-halo shrink-0 transition group-hover:scale-105">
+          <div class="min-w-0">
+            <span class="title-font text-xl sm:text-2xl font-bold tracking-tight neon-text leading-none block">IDEORA</span>
+        <span class="hidden sm:block text-[10px] uppercase tracking-[0.22em] text-zinc-500 font-semibold truncate">Autonomous AI agent · Base</span>
+          </div>
+        </a>
+
+        <div class="hidden lg:flex items-center gap-8 text-[14px] font-medium tracking-wide text-zinc-400">
+          <a href="#about" class="hover:text-white transition-colors">About</a>
+          <a href="#capabilities" class="hover:text-white transition-colors">Capabilities</a>
+          <a href="#agent" class="hover:text-white transition-colors">How it works</a>
+          <a href="#tokenomics" class="hover:text-white transition-colors">Token</a>
+          <a href="#chart" class="hover:text-white transition-colors">Chart</a>
+          <a href="#social" class="hover:text-white transition-colors">Community</a>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <a href="#capabilities" class="hidden sm:inline-flex text-sm font-medium text-zinc-400 hover:text-white transition-colors">
+            Explore agent
+          </a>
+          <a href="https://dexscreener.com/base/0xcomingsoon" target="_blank" rel="noopener noreferrer"
+             class="buy-glow whitespace-nowrap inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-violet-600 to-cyan-600 px-4 py-2.5 sm:px-5 sm:py-2.5 text-sm font-semibold text-white">
+            <span class="opacity-90 hidden sm:inline">$IDEORA</span>
+            <span class="sm:hidden">Token</span>
+          </a>
+          <button type="button" id="menu-btn" class="lg:hidden rounded-xl border border-white/15 bg-white/5 p-3 text-white hover:bg-white/10 transition" aria-label="Open menu" aria-expanded="false">
+            <i class="fas fa-bars text-lg"></i>
+          </button>
+        </div>
+      </div>
+
+      <div id="mobile-menu" class="hidden lg:hidden flex-col gap-3 border-t border-white/10 py-4 text-center">
+        <a href="#about" class="mobile-link py-2 text-zinc-300 hover:text-white">About</a>
+        <a href="#capabilities" class="mobile-link py-2 text-zinc-300 hover:text-white">Capabilities</a>
+        <a href="#agent" class="mobile-link py-2 text-zinc-300 hover:text-white">How it works</a>
+        <a href="#tokenomics" class="mobile-link py-2 text-zinc-300 hover:text-white">Token</a>
+        <a href="#chart" class="mobile-link py-2 text-zinc-300 hover:text-white">Chart</a>
+        <a href="#social" class="mobile-link py-2 text-zinc-300 hover:text-white">Community</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header class="relative min-h-screen flex items-center pt-24 pb-16 sm:pb-24 overflow-x-hidden overflow-y-visible">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-2 gap-12 lg:gap-16 items-center w-full">
+      <div class="space-y-7 lg:space-y-9 order-2 lg:order-1" data-reveal style="--reveal-delay: 0">
+        <div class="inline-flex flex-wrap items-center gap-2 sm:gap-3 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-xs font-semibold text-zinc-300">
+          <span class="relative flex h-2 w-2 shrink-0 rounded-full bg-emerald-500 ring-2 ring-emerald-500/40" aria-hidden="true"></span>
+          <span class="text-zinc-500">Product</span>
+          <span class="text-zinc-600">·</span>
+          <span>AI agent • Base network</span>
+        </div>
+
+        <div>
+          <p class="title-font text-xs sm:text-sm font-semibold uppercase tracking-[0.35em] text-zinc-500 mb-3">Ideora</p>
+          <h1 class="title-font text-4xl sm:text-5xl md:text-6xl xl:text-[3.5rem] font-bold leading-[1.08] tracking-tight text-white mb-4">
+            Creative <span class="neon-text">AI agent</span><br>
+            for community execution
+          </h1>
+          <p class="text-base sm:text-lg text-zinc-400 max-w-xl leading-relaxed">
+            Ideora is an <strong class="text-zinc-200 font-semibold">agent product</strong>: it takes structured inputs (prompts, channel context, holder signals), runs creative and coordination tasks, and returns ready-to-ship outputs. The landing page is informational; the agent is the capability layer you wire to chat, APIs, or bots.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap gap-3 sm:gap-4">
+          <a href="#capabilities" class="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-7 py-3.5 text-[15px] font-semibold text-zinc-950 shadow-lg transition hover:bg-zinc-100">
+            View capabilities
+          </a>
+          <a href="https://dexscreener.com/base/0xcomingsoon" target="_blank" rel="noopener noreferrer"
+             class="buy-glow inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-cyan-600 px-7 py-3.5 text-[15px] font-semibold text-white">
+            <i class="fas fa-arrow-up-right-from-square text-sm opacity-90"></i> Acquire $IDEORA
+          </a>
+          <a href="#chart" class="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-transparent px-7 py-3.5 text-[15px] font-medium text-zinc-300 transition hover:border-white/25 hover:text-white">
+            Market data
+          </a>
+        </div>
+
+        <dl class="grid grid-cols-3 gap-3 sm:gap-4 max-w-lg pt-1">
+          <div class="glass pro-card rounded-xl px-3 py-4 text-center">
+            <dt class="text-[10px] sm:text-[11px] uppercase tracking-wider text-zinc-500 font-semibold">Runtime</dt>
+            <dd class="title-font text-lg sm:text-xl font-semibold text-white mt-1">24/7</dd>
+          </div>
+          <div class="glass pro-card rounded-xl px-3 py-4 text-center">
+            <dt class="text-[10px] sm:text-[11px] uppercase tracking-wider text-zinc-500 font-semibold">Output</dt>
+            <dd class="title-font text-base sm:text-lg font-semibold text-cyan-300/95 mt-1 leading-snug">Prompt → asset</dd>
+          </div>
+          <div class="glass pro-card rounded-xl px-3 py-4 text-center">
+            <dt class="text-[10px] sm:text-[11px] uppercase tracking-wider text-zinc-500 font-semibold">Model</dt>
+            <dd class="title-font text-lg sm:text-xl font-semibold text-violet-300/95 mt-1">Community-led</dd>
+          </div>
+        </dl>
+      </div>
+
+      <!-- Hero visual -->
+      <div class="relative flex justify-center order-1 lg:order-2 hero-float-wrap px-2 sm:px-4" data-reveal style="--reveal-delay: 5">
+        <div class="hero-visual relative aspect-square w-full max-w-[min(26rem,90vw)] sm:max-w-[30rem] lg:max-w-[34rem]">
+          <span class="hero-soft-ring hero-soft-ring--outer z-[1]" aria-hidden="true"></span>
+          <span class="hero-soft-ring z-[1]" aria-hidden="true"></span>
+          <span class="hero-dial-slow z-[2]" aria-hidden="true"></span>
+          <div class="absolute inset-0 z-10 flex items-center justify-center p-8 sm:p-12">
+            <div class="orb-core relative h-full w-full max-h-[248px] max-w-[248px] sm:max-h-[292px] sm:max-w-[292px] lg:max-h-[340px] lg:max-w-[340px] rounded-full flex items-center justify-center overflow-hidden shadow-2xl shadow-violet-900/35 ring-1 ring-white/10">
+              <img src="logo.png" alt="" width="512" height="512" class="relative z-[2] h-[68%] w-[68%] object-contain logo-halo select-none pointer-events-none" draggable="false">
+              <div class="pointer-events-none absolute inset-0 bg-gradient-to-tr from-transparent via-white/[0.07] to-transparent z-[3] rounded-full"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ABOUT -->
+  <section id="about" class="relative py-20 sm:py-28 scroll-mt-20 border-t border-white/[0.04]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8" data-reveal>
+      <div class="max-w-3xl mb-14">
+        <span class="eyebrow text-violet-400/90">Positioning</span>
+        <h2 class="title-font text-3xl sm:text-4xl font-bold text-white mb-5 mt-3">Ideora is an agent layer, not only a landing page.</h2>
+        <p class="text-lg text-zinc-400 leading-relaxed">
+          The site presents the product. The <strong class="text-zinc-200 font-semibold">agent</strong> is software that listens, reasons, and outputs deliverables you can publish — captions, creatives, summaries, drafts, lightweight utilities — through whatever endpoints you integrate (Discord, Telegram, REST, MCP). The <strong class="text-zinc-500 font-semibold">$IDEORA</strong> token on Base aligns incentives with holders.
+        </p>
+      </div>
+      <div class="grid md:grid-cols-3 gap-5 sm:gap-6">
+        <div class="glass pro-card rounded-2xl p-7">
+          <div class="h-11 w-11 rounded-xl bg-violet-500/15 flex items-center justify-center mb-5 text-violet-300 text-lg"><i class="fas fa-diagram-project"></i></div>
+          <h3 class="title-font text-lg font-semibold text-white mb-2">Composable workflows</h3>
+          <p class="text-zinc-400 text-[15px] leading-relaxed">Chain briefs into repeatable asset packs: captions, prompts, and drafts your team can ship on a schedule.</p>
+        </div>
+        <div class="glass pro-card rounded-2xl p-7">
+          <div class="h-11 w-11 rounded-xl bg-cyan-500/15 flex items-center justify-center mb-5 text-cyan-300 text-lg"><i class="fas fa-shield-halved"></i></div>
+          <h3 class="title-font text-lg font-semibold text-white mb-2">Built for scrutiny</h3>
+          <p class="text-zinc-400 text-[15px] leading-relaxed">Straightforward token facts, explicit claims, and pointers to on-chain verification wherever you publish them.</p>
+        </div>
+        <div class="glass pro-card rounded-2xl p-7">
+          <div class="h-11 w-11 rounded-xl bg-fuchsia-500/15 flex items-center justify-center mb-5 text-fuchsia-300 text-lg"><i class="fas fa-people-group"></i></div>
+          <h3 class="title-font text-lg font-semibold text-white mb-2">Governed by holders</h3>
+          <p class="text-zinc-400 text-[15px] leading-relaxed">Votes and treasury context inform what the agent prioritizes — clarity over meme-only marketing.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CAPABILITIES -->
+  <section id="capabilities" class="relative py-20 sm:py-28 bg-zinc-950/40 scroll-mt-20">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8" data-reveal>
+      <div class="max-w-2xl mb-12">
+        <span class="eyebrow text-cyan-400/90">Agent capabilities</span>
+        <h2 class="title-font text-3xl sm:text-4xl font-bold text-white mt-3 mb-4">Functional surface area</h2>
+        <p class="text-zinc-400 text-[15px] sm:text-base leading-relaxed">
+          These are <strong class="text-zinc-300 font-semibold">the jobs Ideora is designed to run</strong> once wired to your model gateway, moderation, and channels. They are roadmap-facing — substitute your live endpoints as you ship.
+        </p>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-4 lg:gap-5">
+        <article class="glass pro-card rounded-2xl p-6 border border-white/[0.07]">
+          <div class="flex justify-between gap-3 mb-2">
+            <h3 class="title-font font-semibold text-white"><span class="text-zinc-600 font-mono text-sm mr-2">01</span>Creative synthesis</h3>
+            <span class="text-[10px] uppercase tracking-wider font-semibold text-emerald-400/90 shrink-0">Core</span>
+          </div>
+          <p class="text-zinc-400 text-[15px] leading-relaxed">Brief → memes, post copy, image prompts, or campaign-ready creative variants.</p>
+        </article>
+        <article class="glass pro-card rounded-2xl p-6 border border-white/[0.07]">
+          <div class="flex justify-between gap-3 mb-2">
+            <h3 class="title-font font-semibold text-white"><span class="text-zinc-600 font-mono text-sm mr-2">02</span>Channel digest</h3>
+            <span class="text-[10px] uppercase tracking-wider font-semibold text-zinc-500 shrink-0">Signal</span>
+          </div>
+          <p class="text-zinc-400 text-[15px] leading-relaxed">Condense raids, chats, or support threads into mod-ready bulletins.</p>
+        </article>
+        <article class="glass pro-card rounded-2xl p-6 border border-white/[0.07]">
+          <div class="flex justify-between gap-3 mb-2">
+            <h3 class="title-font font-semibold text-white"><span class="text-zinc-600 font-mono text-sm mr-2">03</span>Snippet &amp; tooling</h3>
+            <span class="text-[10px] uppercase tracking-wider font-semibold text-zinc-500 shrink-0">Builder</span>
+          </div>
+          <p class="text-zinc-400 text-[15px] leading-relaxed">Markdown notes, Solidity comments, YAML fragments, CLI recipes — scoped to builders.</p>
+        </article>
+        <article class="glass pro-card rounded-2xl p-6 border border-white/[0.07]">
+          <div class="flex justify-between gap-3 mb-2">
+            <h3 class="title-font font-semibold text-white"><span class="text-zinc-600 font-mono text-sm mr-2">04</span>Release cadence</h3>
+            <span class="text-[10px] uppercase tracking-wider font-semibold text-zinc-500 shrink-0">Ops</span>
+          </div>
+          <p class="text-zinc-400 text-[15px] leading-relaxed">Publish windows tied to milestones: listings, partnerships, audits — when your scheduler is connected.</p>
+        </article>
+        <article class="glass pro-card rounded-2xl p-6 border border-white/[0.07]">
+          <div class="flex justify-between gap-3 mb-2">
+            <h3 class="title-font font-semibold text-white"><span class="text-zinc-600 font-mono text-sm mr-2">05</span>Governance bridge</h3>
+            <span class="text-[10px] uppercase tracking-wider font-semibold text-zinc-500 shrink-0">DAO-ready</span>
+          </div>
+          <p class="text-zinc-400 text-[15px] leading-relaxed">Translate proposal outcomes into prioritized backlog items with traceable citations.</p>
+        </article>
+        <article class="glass pro-card rounded-2xl p-6 border border-white/[0.07]">
+          <div class="flex justify-between gap-3 mb-2">
+            <h3 class="title-font font-semibold text-white"><span class="text-zinc-600 font-mono text-sm mr-2">06</span>Observability</h3>
+            <span class="text-[10px] uppercase tracking-wider font-semibold text-zinc-500 shrink-0">SRE</span>
+          </div>
+          <p class="text-zinc-400 text-[15px] leading-relaxed">Structured run metadata — latency buckets, moderation flags, fallbacks — for production rollout.</p>
+        </article>
+      </div>
+
+      <div class="mt-10 glass agent-console rounded-2xl border border-white/[0.08] bg-black/25 p-5 sm:p-6 text-[13px] sm:text-sm leading-relaxed">
+        <p class="line-sys border-b border-white/[0.07] pb-3 mb-3 font-semibold uppercase tracking-[0.14em]">ideora-agent · schematic</p>
+        <p class="line-ok mb-1"><span class="text-zinc-600 select-none">&gt;</span> ingest.prompt — origin: community_feed</p>
+        <p class="line-out mb-1"><span class="text-zinc-600 select-none">&gt;</span> route.module — creative_synthesis</p>
+        <p class="line-out mb-1"><span class="text-zinc-600 select-none">&gt;</span> emit — captions[3] · prompts[2]</p>
+        <p class="text-zinc-500 mt-4 text-[12px] leading-relaxed">Illustrative flow only. Plug in inference, moderation, wallets, and policy before exposing to end users.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- AGENT -->
+  <section id="agent" class="relative py-20 sm:py-28 bg-zinc-950/80 border-y border-white/[0.06] scroll-mt-20">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8" data-reveal>
+      <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8 mb-12 sm:mb-16">
+        <div class="max-w-2xl">
+          <span class="eyebrow text-cyan-400/90">Operating model</span>
+          <h2 class="title-font text-3xl sm:text-4xl font-bold text-white mb-4 mt-3">How it works in practice</h2>
+          <p class="text-zinc-400 text-[15px] sm:text-base">A simple loop: ingest context, run the right capability module, deliver auditable outputs.</p>
+        </div>
+        <a href="#capabilities" class="inline-flex items-center gap-2 self-start rounded-full border border-white/12 bg-white/[0.03] px-5 py-2.5 text-sm font-medium text-zinc-300 hover:text-white hover:border-white/20 transition">
+          Capability list
+        </a>
+      </div>
+      <div class="grid md:grid-cols-3 gap-5 sm:gap-6">
+        <article class="group glass pro-card rounded-2xl p-7 sm:p-8">
+          <div class="mb-5 text-2xl text-violet-400/90"><i class="fas fa-inbox"></i></div>
+          <h3 class="title-font text-xl font-semibold mb-2 text-white">Ingest</h3>
+          <p class="text-zinc-400 text-[15px] leading-relaxed">Normalize prompts plus channel metadata (role, ticker, pinned rules). Optional signer or allowlist gates before execution.</p>
+        </article>
+        <article class="group glass pro-card rounded-2xl p-7 sm:p-8">
+          <div class="mb-5 text-2xl text-cyan-400/90"><i class="fas fa-network-wired"></i></div>
+          <h3 class="title-font text-xl font-semibold mb-2 text-white">Process</h3>
+          <p class="text-zinc-400 text-[15px] leading-relaxed">Route to the capability module above (creative, digest, builder, governance, …) with timeouts, retries, and moderation hooks.</p>
+        </article>
+        <article class="group glass pro-card rounded-2xl p-7 sm:p-8">
+          <div class="mb-5 text-2xl text-fuchsia-400/90"><i class="fas fa-file-export"></i></div>
+          <h3 class="title-font text-xl font-semibold mb-2 text-white">Deliver</h3>
+          <p class="text-zinc-400 text-[15px] leading-relaxed">Return payloads (text, JSON bundles, CDN URLs) formatted for Telegram, Discord, or your CMS — with versioning when you enable it.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOKENOMICS -->
+  <section id="tokenomics" class="relative py-20 sm:py-28 scroll-mt-20">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center" data-reveal>
+      <p class="text-sm font-semibold uppercase tracking-[0.25em] text-fuchsia-400/90 mb-3">Token</p>
+      <h2 class="title-font text-3xl sm:text-4xl font-bold text-white mb-4">Parameters & economics</h2>
+      <p class="text-zinc-400 text-[15px] sm:text-lg mb-12 max-w-2xl mx-auto leading-relaxed">Figures stated here must match deployment reality — verify liquidity, lockers, renounce flags, and tax on-chain before swapping.</p>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 mb-12">
+        <div class="glass pro-card rounded-2xl p-6 sm:p-8 text-left">
+          <p class="text-xs uppercase tracking-wider text-zinc-500 font-bold mb-2">Total supply</p>
+          <p class="title-font text-3xl sm:text-4xl font-bold text-white">1B</p>
+          <p class="text-purple-300 font-medium mt-1">$IDEORA</p>
+        </div>
+        <div class="glass pro-card rounded-3xl p-6 sm:p-8 text-left">
+          <p class="text-xs uppercase tracking-wider text-zinc-500 font-bold mb-2">Buy / sell tax</p>
+          <p class="title-font text-3xl sm:text-4xl font-bold text-emerald-400">0%</p>
+          <p class="text-zinc-400 text-sm mt-1">Frictionless swaps</p>
+        </div>
+        <div class="glass pro-card rounded-3xl p-6 sm:p-8 text-left">
+          <p class="text-xs uppercase tracking-wider text-zinc-500 font-bold mb-2">Liquidity</p>
+          <p class="title-font text-3xl sm:text-4xl font-bold text-purple-300">Locked</p>
+          <p class="text-zinc-400 text-sm mt-1">Trenches-friendly structure</p>
+        </div>
+        <div class="glass pro-card rounded-3xl p-6 sm:p-8 text-left">
+          <p class="text-xs uppercase tracking-wider text-zinc-500 font-bold mb-2">Contract</p>
+          <p class="title-font text-2xl sm:text-3xl font-bold text-emerald-400 leading-tight">Renounced</p>
+          <p class="text-zinc-400 text-sm mt-1">Verify on BaseScan</p>
+        </div>
+      </div>
+
+      <div class="glass pro-card rounded-3xl p-6 sm:p-10 text-left max-w-3xl mx-auto">
+        <h3 class="title-font text-lg font-semibold text-white mb-6 flex items-center gap-2"><i class="fas fa-scale-balanced text-purple-400"></i> Due diligence checklist</h3>
+        <ul class="space-y-4 text-zinc-300">
+          <li class="flex gap-3"><i class="fas fa-check text-emerald-400 mt-1 shrink-0"></i><span><strong class="text-white">Contract &amp; deployer</strong> — match CA across X, Telegram, DexScreener, and BaseScan.</span></li>
+          <li class="flex gap-3"><i class="fas fa-check text-emerald-400 mt-1 shrink-0"></i><span><strong class="text-white">Liquidity locks</strong> — confirm locker links and durations; screenshots age fast.</span></li>
+          <li class="flex gap-3"><i class="fas fa-check text-emerald-400 mt-1 shrink-0"></i><span><strong class="text-white">Holders over hype</strong> — distribution tells the story charts don’t.</span></li>
+        </ul>
+        <div class="mt-8 rounded-xl border border-white/[0.08] bg-white/[0.02] px-5 py-4 text-left">
+          <p class="text-sm text-zinc-500 leading-relaxed">Replace placeholder supply and policy lines with audited figures and links when your deployment is finalized.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTRACT + COPY -->
+  <section id="contract" class="py-12 sm:py-16 border-t border-white/[0.06] bg-black/40 scroll-mt-20">
+    <div class="max-w-3xl mx-auto px-4 text-center" data-reveal>
+      <p class="text-xs uppercase tracking-widest text-zinc-500 font-bold mb-2">Contract (Base)</p>
+      <p id="ca-text" class="font-mono text-sm sm:text-base text-cyan-200/95 break-all mb-4">0xcomingsoon</p>
+      <button type="button" id="copy-ca" class="inline-flex items-center gap-2 rounded-full bg-white text-black px-6 py-3 text-sm font-bold hover:bg-zinc-100 transition">
+        <i class="fas fa-copy"></i> Copy CA
+      </button>
+      <p class="text-zinc-500 text-xs mt-4">Replace <code class="text-zinc-400">0xcomingsoon</code> with your deployed token — then swap the DexScreener URL below.</p>
+    </div>
+  </section>
+
+  <!-- DEXSCREENER -->
+  <section id="chart" class="relative py-20 sm:py-28 bg-zinc-950/70 scroll-mt-20">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8" data-reveal>
+      <div class="text-center mb-10">
+        <span class="eyebrow inline-block text-cyan-400/90 mb-2">Markets</span>
+        <h2 class="title-font text-3xl sm:text-4xl font-bold text-white mb-3">DEX price &amp; liquidity</h2>
+        <p class="text-zinc-400 max-w-xl mx-auto">Embedded terminal — tune <span class="text-zinc-300 font-mono text-sm">0xcomingsoon</span> after launch.</p>
+      </div>
+      <div class="glass pro-card rounded-3xl p-3 sm:p-6 overflow-hidden">
+        <!--
+          Working embed pattern (Base):
+          https://dexscreener.com/base/YOUR_PAIR_OR_TOKEN?embed=1&theme=dark&trades=0&info=0
+          Use the pair page URL from DexScreener and add ?embed=1 — or paste the token/pair address segment only.
+        -->
+        <iframe
+          title="DexScreener chart"
+          src="https://dexscreener.com/base/0xcomingsoon?embed=1&theme=dark&trades=0&info=0"
+          class="w-full min-h-[480px] sm:min-h-[600px] rounded-2xl border-0 bg-black"
+          allowfullscreen
+          loading="lazy">
+        </iframe>
+      </div>
+    </div>
+  </section>
+
+  <!-- SOCIAL -->
+  <section id="social" class="relative py-20 sm:py-28 scroll-mt-20">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center" data-reveal>
+      <span class="eyebrow inline-block text-purple-400/90 mb-1">Connect</span>
+      <h2 class="title-font text-3xl sm:text-4xl font-bold text-white mb-4">Community</h2>
+      <p class="text-zinc-400 text-[15px] sm:text-lg mb-10 max-w-2xl mx-auto leading-relaxed">Official announcements, support, and discussion — subscribe only to handles you verify.</p>
+      <div class="flex flex-wrap justify-center gap-4 sm:gap-5 mx-auto">
+        <a href="https://x.com/yourhandle" target="_blank" rel="noopener noreferrer" class="glass pro-card rounded-3xl px-6 py-8 flex flex-col items-center gap-3 hover:border-cyan-500/40 hover:-translate-y-0.5 transition group w-[min(100%,17.5rem)] sm:w-60 shrink-0">
+          <i class="fab fa-x-twitter text-4xl text-white group-hover:text-cyan-300 transition"></i>
+          <span class="font-semibold text-white">X (Twitter)</span>
+          <span class="text-xs text-zinc-500">Updates &amp; chart posts</span>
+        </a>
+      </div>
+      <div class="mt-12">
+        <a href="https://dexscreener.com/base/0xcomingsoon" target="_blank" rel="noopener noreferrer" class="buy-glow inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-cyan-600 px-10 py-3.5 text-[15px] font-semibold text-white">
+          Acquire $IDEORA
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="py-10 text-center text-zinc-600 text-sm border-t border-white/[0.06]">
+    <p>© 2026 Ideora · Autonomous AI agent documentation · Base · Not financial advice</p>
+  </footer>
+
+  <script>
+    (function () {
+      var mqReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+      var revealTargets = document.querySelectorAll('[data-reveal]');
+      function revealAll() {
+        revealTargets.forEach(function (el) {
+          el.classList.add('is-visible');
+        });
+      }
+      if (mqReduce.matches || !('IntersectionObserver' in window)) {
+        revealAll();
+      } else {
+        var io = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (e) {
+              if (e.isIntersecting) {
+                e.target.classList.add('is-visible');
+                io.unobserve(e.target);
+              }
+            });
+          },
+          { rootMargin: '0px 0px -5% 0px', threshold: 0.1 }
+        );
+        revealTargets.forEach(function (el) {
+          io.observe(el);
+        });
+      }
+
+      var menuBtn = document.getElementById('menu-btn');
+      var mobileMenu = document.getElementById('mobile-menu');
+      if (menuBtn && mobileMenu) {
+        menuBtn.addEventListener('click', function () {
+          mobileMenu.classList.toggle('hidden');
+          var open = !mobileMenu.classList.contains('hidden');
+          menuBtn.setAttribute('aria-expanded', open);
+          menuBtn.innerHTML = open ? '<i class="fas fa-times text-lg"></i>' : '<i class="fas fa-bars text-lg"></i>';
+        });
+        mobileMenu.querySelectorAll('.mobile-link').forEach(function (a) {
+          a.addEventListener('click', function () {
+            mobileMenu.classList.add('hidden');
+            menuBtn.setAttribute('aria-expanded', 'false');
+            menuBtn.innerHTML = '<i class="fas fa-bars text-lg"></i>';
+          });
+        });
+      }
+
+      var copyBtn = document.getElementById('copy-ca');
+      var caEl = document.getElementById('ca-text');
+      if (copyBtn && caEl) {
+        copyBtn.addEventListener('click', function () {
+          var t = caEl.textContent.trim();
+          navigator.clipboard.writeText(t).then(function () {
+            copyBtn.innerHTML = '<i class="fas fa-check"></i> Copied';
+            setTimeout(function () {
+              copyBtn.innerHTML = '<i class="fas fa-copy"></i> Copy CA';
+            }, 2000);
+          });
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
