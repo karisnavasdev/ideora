@@ -186,56 +186,78 @@
         0 18px 48px rgba(109, 40, 217, 0.35);
     }
 
-    /* Hero mark — restrained motion */
-    .hero-soft-ring {
+    /* Hero mark — soft glow + animated outer auras */
+    .hero-mark-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      aspect-ratio: 1;
+      width: min(17.5rem, 88vw);
+    }
+
+    @media (min-width: 640px) {
+      .hero-mark-stage { width: min(21rem, 82vw); }
+    }
+
+    @media (min-width: 1024px) {
+      .hero-mark-stage { width: min(25rem, min(38vw, 28rem)); }
+    }
+
+    .hero-aura {
       position: absolute;
       left: 50%;
       top: 50%;
-      width: 92%;
-      height: 92%;
-      transform: translate(-50%, -50%);
+      aspect-ratio: 1;
       border-radius: 50%;
-      border: 1px solid rgba(125, 211, 252, 0.1);
       pointer-events: none;
-      animation: heroRingBreath 8s ease-in-out infinite;
-    }
-
-    .hero-soft-ring--outer {
-      width: 104%;
-      height: 104%;
-      border-color: rgba(167, 139, 250, 0.08);
-      animation-delay: -4s;
-    }
-
-    @keyframes heroRingBreath {
-      0%, 100% { opacity: 0.45; transform: translate(-50%, -50%) scale(1); }
-      50% { opacity: 0.92; transform: translate(-50%, -50%) scale(1.01); }
-    }
-
-    .hero-dial-slow {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 88%;
-      height: 88%;
       transform: translate(-50%, -50%);
-      border-radius: 50%;
-      border: 1px dashed rgba(148, 163, 184, 0.12);
-      animation: dialTurn 96s linear infinite;
-      pointer-events: none;
+      animation: heroAuraPulse 5s ease-in-out infinite;
+      z-index: 0;
     }
 
-    @keyframes dialTurn {
-      from { transform: translate(-50%, -50%) rotate(0deg); }
-      to { transform: translate(-50%, -50%) rotate(360deg); }
+    .hero-aura--1 {
+      width: 118%;
+      border: 1px solid rgba(139, 92, 246, 0.32);
+      box-shadow: 0 0 24px rgba(109, 40, 217, 0.12);
     }
 
-    .orb-core {
-      background: radial-gradient(circle at 28% 28%, #faf5ff, #6d28d9 34%, #0f766e 88%, #0a0a12);
+    .hero-aura--2 {
+      width: 138%;
+      border: 1px dashed rgba(34, 211, 238, 0.28);
+      animation-duration: 6.8s;
+      animation-delay: -2.2s;
+      opacity: 0.85;
+    }
+
+    .hero-aura--3 {
+      width: 158%;
+      border: 1px solid rgba(167, 139, 250, 0.16);
+      animation-duration: 8.5s;
+      animation-delay: -4.2s;
+    }
+
+    @keyframes heroAuraPulse {
+      0%, 100% { opacity: 0.4; transform: translate(-50%, -50%) scale(0.96); }
+      50% { opacity: 1; transform: translate(-50%, -50%) scale(1.04); }
+    }
+
+    .hero-mark-inner {
+      position: relative;
+      z-index: 5;
+      background: transparent;
       box-shadow:
-        0 0 64px rgba(109, 40, 217, 0.32),
-        0 0 100px rgba(6, 182, 212, 0.18),
-        inset 0 0 48px rgba(255, 255, 255, 0.1);
+        0 0 64px rgba(109, 40, 217, 0.28),
+        0 0 110px rgba(6, 182, 212, 0.12);
+    }
+
+    .hero-logo-motion {
+      animation: heroLogoShell 6.5s ease-in-out infinite;
+    }
+
+    @keyframes heroLogoShell {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.035); }
     }
 
     .hero-float-wrap {
@@ -248,7 +270,45 @@
     }
 
     .logo-halo {
-      filter: drop-shadow(0 0 14px rgba(124, 58, 237, 0.4)) drop-shadow(0 0 26px rgba(6, 182, 212, 0.18));
+      filter: drop-shadow(0 0 20px rgba(124, 58, 237, 0.35)) drop-shadow(0 0 36px rgba(6, 182, 212, 0.12));
+    }
+
+    /* About: brand video + gentle motion (poster = logo.png if file missing) */
+    .about-brand-wrap {
+      position: relative;
+      max-width: min(100%, 320px);
+      margin-left: auto;
+      margin-right: auto;
+      aspect-ratio: 1;
+      animation: aboutBrandFloat 14s ease-in-out infinite;
+    }
+
+    @keyframes aboutBrandFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .about-brand-video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 50%;
+      filter: drop-shadow(0 0 32px rgba(109, 40, 217, 0.35)) drop-shadow(0 0 48px rgba(6, 182, 212, 0.12));
+    }
+
+    .about-brand-shine {
+      position: absolute;
+      inset: 8%;
+      border-radius: 50%;
+      pointer-events: none;
+      background: radial-gradient(ellipse 80% 60% at 30% 25%, rgba(255, 255, 255, 0.12), transparent 55%);
+      mix-blend-mode: soft-light;
+      animation: aboutShine 10s ease-in-out infinite;
+    }
+
+    @keyframes aboutShine {
+      0%, 100% { opacity: 0.35; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(1.03); }
     }
 
     #mobile-menu:not(.hidden) { display: flex; }
@@ -279,9 +339,15 @@
       .buy-glow:hover {
         transform: none;
       }
-      .hero-float-wrap,
-      .hero-soft-ring,
-      .hero-dial-slow {
+      .hero-float-wrap {
+        animation: none !important;
+      }
+      .hero-aura,
+      .hero-logo-motion {
+        animation: none !important;
+      }
+      .about-brand-wrap,
+      .about-brand-shine {
         animation: none !important;
       }
       .animate-pulse,
@@ -400,16 +466,17 @@
         </dl>
       </div>
 
-      <!-- Hero visual -->
+      <!-- Hero visual — larger logo + soft aura rings -->
       <div class="relative flex justify-center order-1 lg:order-2 hero-float-wrap px-2 sm:px-4" data-reveal style="--reveal-delay: 5">
-        <div class="hero-visual relative aspect-square w-full max-w-[min(26rem,90vw)] sm:max-w-[30rem] lg:max-w-[34rem]">
-          <span class="hero-soft-ring hero-soft-ring--outer z-[1]" aria-hidden="true"></span>
-          <span class="hero-soft-ring z-[1]" aria-hidden="true"></span>
-          <span class="hero-dial-slow z-[2]" aria-hidden="true"></span>
-          <div class="absolute inset-0 z-10 flex items-center justify-center p-8 sm:p-12">
-            <div class="orb-core relative h-full w-full max-h-[248px] max-w-[248px] sm:max-h-[292px] sm:max-w-[292px] lg:max-h-[340px] lg:max-w-[340px] rounded-full flex items-center justify-center overflow-hidden shadow-2xl shadow-violet-900/35 ring-1 ring-white/10">
-              <img src="logo.png" alt="" width="512" height="512" class="relative z-[2] h-[68%] w-[68%] object-contain logo-halo select-none pointer-events-none" draggable="false">
-              <div class="pointer-events-none absolute inset-0 bg-gradient-to-tr from-transparent via-white/[0.07] to-transparent z-[3] rounded-full"></div>
+        <div class="hero-visual relative flex aspect-square w-full max-w-[min(30rem,94vw)] sm:max-w-[38rem] lg:max-w-[44rem] items-center justify-center p-4 sm:p-8">
+          <div class="hero-mark-stage">
+            <span class="hero-aura hero-aura--3" aria-hidden="true"></span>
+            <span class="hero-aura hero-aura--2" aria-hidden="true"></span>
+            <span class="hero-aura hero-aura--1" aria-hidden="true"></span>
+            <div class="hero-mark-inner relative z-[5] w-full h-full rounded-full flex items-center justify-center">
+              <div class="hero-logo-motion flex h-full w-full items-center justify-center rounded-full">
+                <img src="logo.png" alt="Ideora logo" width="512" height="512" class="relative z-[1] h-[90%] w-[90%] object-contain logo-halo select-none pointer-events-none" draggable="false">
+              </div>
             </div>
           </div>
         </div>
@@ -420,14 +487,34 @@
   <!-- ABOUT -->
   <section id="about" class="relative py-20 sm:py-28 scroll-mt-20 border-t border-white/[0.04]">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8" data-reveal>
-      <div class="max-w-3xl mb-14">
-        <span class="eyebrow text-violet-400/90">Positioning</span>
-        <h2 class="title-font text-3xl sm:text-4xl font-bold text-white mb-5 mt-3">Ideora is an agent layer, not only a landing page.</h2>
-        <p class="text-lg text-zinc-400 leading-relaxed">
-          The site presents the product. The <strong class="text-zinc-200 font-semibold">agent</strong> is software that listens, reasons, and outputs deliverables you can publish — captions, creatives, summaries, drafts, lightweight utilities — through whatever endpoints you integrate (Discord, Telegram, REST, MCP). The <strong class="text-zinc-500 font-semibold">$IDEORA</strong> token on Base aligns incentives with holders.
-        </p>
+      <div class="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+        <div>
+          <span class="eyebrow text-violet-400/90">Positioning</span>
+          <h2 class="title-font text-3xl sm:text-4xl font-bold text-white mb-5 mt-3">Ideora is an agent layer, not only a landing page.</h2>
+          <p class="text-lg text-zinc-400 leading-relaxed">
+            The site presents the product. The <strong class="text-zinc-200 font-semibold">agent</strong> is software that listens, reasons, and outputs deliverables you can publish — captions, creatives, summaries, drafts, lightweight utilities — through whatever endpoints you integrate (Discord, Telegram, REST, MCP). The <strong class="text-zinc-500 font-semibold">$IDEORA</strong> token on Base aligns incentives with holders.
+          </p>
+        </div>
+        <div class="flex justify-center lg:justify-end">
+          <!-- Optional: place ideora-brand.webm and ideora-brand.mp4 beside index.html; poster uses logo.png -->
+          <div class="about-brand-wrap relative w-full">
+            <video
+              class="about-brand-video relative z-[1]"
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="metadata"
+              poster="logo.png"
+              aria-label="Ideora brand animation">
+              <source src="ideora-brand.webm" type="video/webm">
+              <source src="ideora-brand.mp4" type="video/mp4">
+            </video>
+            <div class="about-brand-shine z-[2]" aria-hidden="true"></div>
+          </div>
+        </div>
       </div>
-      <div class="grid md:grid-cols-3 gap-5 sm:gap-6">
+      <div class="grid md:grid-cols-3 gap-5 sm:gap-6 mt-16 lg:mt-20">
         <div class="glass pro-card rounded-2xl p-7">
           <div class="h-11 w-11 rounded-xl bg-violet-500/15 flex items-center justify-center mb-5 text-violet-300 text-lg"><i class="fas fa-diagram-project"></i></div>
           <h3 class="title-font text-lg font-semibold text-white mb-2">Composable workflows</h3>
